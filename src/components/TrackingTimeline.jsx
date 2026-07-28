@@ -2,43 +2,32 @@
 import { Check, Clock, ShieldAlert } from 'lucide-react';
 
 const TIMELINE_STEPS = [
-  "Booked",
-  "Picked Up",
-  "Warehouse",
-  "Airport",
-  "Destination Country",
-  "Custom Clearance",
-  "Out For Delivery",
+  "Information Received",
+  "At Hub",
+  "In Transit",
+  "Out for Delivery",
   "Delivered"
 ];
 
 export default function TrackingTimeline({ currentStatus }) {
-  // Normalize tracking status to step indexes
+  // Normalize tracking status to step indexes using robust substring matching
   const getStepIndex = (status) => {
-    switch (status?.toLowerCase()) {
-      case "booked":
-        return 0;
-      case "picked up":
-        return 1;
-      case "warehouse":
-      case "warehouse sorting":
-        return 2;
-      case "airport":
-      case "flight dispatch":
-      case "airport landing":
-        return 3;
-      case "destination country":
-      case "port landing":
-        return 4;
-      case "custom clearance":
-        return 5;
-      case "out for delivery":
-        return 6;
-      case "delivered":
-        return 7;
-      default:
-        return 0;
-    }
+    const s = (status || "").toLowerCase();
+    
+    // Step 5: Delivered
+    if (s.includes("delivered") || s.includes("completed delivery")) return 4;
+    
+    // Step 4: Out for Delivery
+    if (s.includes("out for delivery") || (s.includes("out") && s.includes("delivery"))) return 3;
+    
+    // Step 2: At Hub
+    if (s.includes("at hub") || s.includes("received at hub") || s.includes("processing")) return 1;
+    
+    // Step 1: Information Received
+    if (s === "" || s.includes("information received") || s.includes("pending") || s.includes("booked")) return 0;
+
+    // Step 3: In Transit (Catch-all for intermediate states like "Handover", "Clearance", "Left", etc.)
+    return 2;
   };
 
   const currentIndex = getStepIndex(currentStatus);
@@ -50,7 +39,7 @@ export default function TrackingTimeline({ currentStatus }) {
         <div className="absolute top-[22px] left-[5%] right-[5%] h-1 bg-black/[0.06] hidden md:block z-0">
           <div
             className="h-full bg-success transition-all duration-700"
-            style={{ width: `${(Math.min(currentIndex, 7) / 7) * 100}%` }}
+            style={{ width: `${(Math.min(currentIndex, 4) / 4) * 100}%` }}
           />
         </div>
 
@@ -58,7 +47,7 @@ export default function TrackingTimeline({ currentStatus }) {
         <div className="absolute left-[29px] top-6 bottom-6 w-1 bg-black/[0.06] md:hidden z-0">
           <div
             className="w-full bg-success transition-all duration-700"
-            style={{ height: `${(Math.min(currentIndex, 7) / 7) * 100}%` }}
+            style={{ height: `${(Math.min(currentIndex, 4) / 4) * 100}%` }}
           />
         </div>
 

@@ -80,9 +80,10 @@ function TrackingPageContent() {
         const events = trackData.Event || [];
         
         if (details) {
+          const derivedStatus = details.Status || (events.length > 0 ? events[0].EventDescription : "Information Received");
           setShipment({
             trackingNumber: details.Awbno,
-            status: details.Status,
+            status: derivedStatus,
             currentLocation: details.Sector || details.Destination,
             estimatedDelivery: details.DeliveryDate ? new Date(details.DeliveryDate).toLocaleDateString() : "TBD",
             origin: "N/A", // API doesn't provide origin explicitly
