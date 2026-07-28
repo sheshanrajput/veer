@@ -37,7 +37,8 @@ export default function OrdersPage() {
     mobile: "",
     orderEmail: "",
     description: "",
-    status: "Pending",
+    status: "Information Received",
+    trackingId: "",
   };
   const [formData, setFormData] = useState(defaultForm);
 
@@ -134,9 +135,10 @@ export default function OrdersPage() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Pending": return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
-      case "Processing": return "bg-blue-500/10 text-blue-500 border-blue-500/20";
-      case "Shipped": return "bg-purple-500/10 text-purple-500 border-purple-500/20";
+      case "Information Received": return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
+      case "At Hub": return "bg-orange-500/10 text-orange-500 border-orange-500/20";
+      case "In Transit": return "bg-blue-500/10 text-blue-500 border-blue-500/20";
+      case "Out for Delivery": return "bg-purple-500/10 text-purple-500 border-purple-500/20";
       case "Delivered": return "bg-emerald-500/10 text-emerald-500 border-emerald-500/20";
       default: return "bg-gray-500/10 text-gray-500 border-gray-500/20";
     }
@@ -144,9 +146,10 @@ export default function OrdersPage() {
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case "Pending": return <Clock className="w-3.5 h-3.5 mr-1.5" />;
-      case "Processing": return <Package className="w-3.5 h-3.5 mr-1.5" />;
-      case "Shipped": return <Truck className="w-3.5 h-3.5 mr-1.5" />;
+      case "Information Received": return <Clock className="w-3.5 h-3.5 mr-1.5" />;
+      case "At Hub": return <Package className="w-3.5 h-3.5 mr-1.5" />;
+      case "In Transit": return <Truck className="w-3.5 h-3.5 mr-1.5" />;
+      case "Out for Delivery": return <Truck className="w-3.5 h-3.5 mr-1.5" />;
       case "Delivered": return <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />;
       default: return null;
     }
@@ -342,7 +345,7 @@ export default function OrdersPage() {
                         disabled={modalMode === "view"}
                         type="tel" 
                         name="mobile"
-                        value={formData.mobile}
+                        value={formData.mobile || ""}
                         onChange={handleInputChange}
                         className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
                         placeholder="+1 (555) 000-0000"
@@ -356,7 +359,7 @@ export default function OrdersPage() {
                         disabled={modalMode === "view"}
                         type="email" 
                         name="orderEmail"
-                        value={formData.orderEmail}
+                        value={formData.orderEmail || ""}
                         onChange={handleInputChange}
                         className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
                         placeholder="client@domain.com"
@@ -369,7 +372,7 @@ export default function OrdersPage() {
                         disabled={modalMode === "view"}
                         type="text" 
                         name="trackingId"
-                        value={formData.trackingId}
+                        value={formData.trackingId || ""}
                         onChange={handleInputChange}
                         className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
                         placeholder="Leave blank to auto-assign later"
@@ -386,9 +389,10 @@ export default function OrdersPage() {
                           onChange={handleInputChange}
                           className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white appearance-none focus:outline-none focus:border-orange-500 transition-colors cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                          <option value="Pending" className="bg-[#111] text-white">Pending</option>
-                          <option value="Processing" className="bg-[#111] text-white">Processing</option>
-                          <option value="Shipped" className="bg-[#111] text-white">Shipped</option>
+                          <option value="Information Received" className="bg-[#111] text-white">Information Received</option>
+                          <option value="At Hub" className="bg-[#111] text-white">At Hub</option>
+                          <option value="In Transit" className="bg-[#111] text-white">In Transit</option>
+                          <option value="Out for Delivery" className="bg-[#111] text-white">Out for Delivery</option>
                           <option value="Delivered" className="bg-[#111] text-white">Delivered</option>
                         </select>
                         <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-neutral-500">
@@ -402,7 +406,7 @@ export default function OrdersPage() {
                       <textarea 
                         disabled={modalMode === "view"}
                         name="description"
-                        value={formData.description}
+                        value={formData.description || ""}
                         onChange={handleInputChange}
                         rows={3}
                         className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-colors resize-none disabled:opacity-70 disabled:cursor-not-allowed"

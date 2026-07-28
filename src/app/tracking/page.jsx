@@ -28,6 +28,9 @@ function TrackingPageContent() {
     setShipment(null);
     
     // 1. Check Backend API Orders First (Billing ID or Local Tracking ID)
+    let actualTrackingNumber = number;
+    let localOrder = null;
+
     try {
       const res = await fetch('/api/orders');
       if (res.ok) {
@@ -47,71 +50,93 @@ function TrackingPageContent() {
             if (bIdStr === searchParam || (bIdNum !== "nan" && bIdNum === sIdNum)) return true;
             if (String(o.trackingId || "").trim().toLowerCase() === searchParam) return true;
             
-            // Brutal fallback: stringify the whole object
-            const jsonStr = JSON.stringify(o).toLowerCase();
-            return jsonStr.includes(`:"${searchParam}"`) || jsonStr.includes(`:"#${searchParam}"`);
+            return false;
           });
           
           if (localMatch) {
-            setShipment({
-              trackingNumber: localMatch.trackingId || `BILL-${localMatch.billingId}`,
-              status: localMatch.status,
-              currentLocation: "Origin Facility",
-              estimatedDelivery: "TBD",
-              origin: "Admin Portal",
-              receiver: localMatch.orderName,
-              destination: localMatch.mobile,
-              bookedDate: localMatch.createdAt,
-              shipmentType: "Admin Order",
-              weight: "Standard",
-              dimensions: "N/A",
-              history: [
-                {
-                  date: localMatch.createdAt || "Unknown",
-                  time: "10:00",
-                  location: "System",
-                  status: localMatch.status || "Pending",
-                  remarks: localMatch.description || "Order processed via Admin Dashboard"
-                }
-              ]
-            });
-            setLoading(false);
-            return;
-          } else {
-            // DEBUG OVERLAY: If we reached here, localMatch was falsy
-            // Let's force render the first order to see what's actually inside parsedOrders
-            if (parsedOrders && parsedOrders.length > 0) {
-              const debugOrder = parsedOrders[0];
-              setShipment({
-                trackingNumber: `DEBUG-SEARCH-FAIL`,
-                status: `bId='${debugOrder.billingId}' search='${searchParam}'`,
-                currentLocation: JSON.stringify(debugOrder).substring(0, 80) + '...',
-                estimatedDelivery: "DEBUG",
-                origin: "DEBUG",
-                receiver: "DEBUG",
-                destination: "DEBUG",
-                bookedDate: "DEBUG",
-                shipmentType: "DEBUG",
-                weight: "DEBUG",
-                dimensions: "DEBUG",
-                history: [
-                  {
-                    date: "DEBUG",
-                    time: "00:00",
-                    location: "DEBUG",
-                    status: "DEBUG",
-                    remarks: "DEBUG"
-                  }
-                ]
-              });
-              setLoading(false);
-              return;
+            localOrder = localMatch;
+            if (localMatch.trackingId) {
+               actualTrackingNumber = localMatch.trackingId;
             }
           }
       }
     } catch (e) {
       console.error("Error fetching orders from API for tracking", e);
     }
+    
+    // 2. Fetch from External API using the actualTrackingNumber
+    try {
+      const trackRes = await fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trackingNumber: actualTrackingNumber })
+      });
+      
+      if (trackRes.ok) {
+        const trackData = await trackRes.json();
+        
+        // Map external API response to our shipment state
+        const details = trackData.trackDetails?.[0];
+        const events = trackData.Event || [];
+        
+        if (details) {
+          const derivedStatus = details.Status || (events.length > 0 ? events[0].EventDescription : "Information Received");
+          setShipment({
+            trackingNumber: details.Awbno,
+            status: derivedStatus,
+            currentLocation: details.Sector || details.Destination,
+            estimatedDelivery: details.DeliveryDate ? new Date(details.DeliveryDate).toLocaleDateString() : "TBD",
+            origin: "N/A", // API doesn't provide origin explicitly
+            receiver: details.Consignee || (localOrder ? localOrder.orderName : 'Unknown'),
+            destination: details.Destination || (localOrder ? localOrder.mobile : 'Unknown'),
+            bookedDate: details.Shipdate ? new Date(details.Shipdate).toLocaleDateString() : (localOrder ? localOrder.createdAt : "Unknown"),
+            shipmentType: details.Service || "Standard",
+            weight: details.Weight || "Standard",
+            dimensions: "N/A",
+            history: events.map(ev => ({
+              date: new Date(ev.EventDate).toLocaleDateString(),
+              time: ev.EventTime,
+              location: ev.Location,
+              status: ev.EventDescription,
+              remarks: ev.EventCode
+            }))
+          });
+          setLoading(false);
+          return; // Successfully fetched from external API!
+        }
+      }
+    } catch(err) {
+       console.error("External tracking failed:", err);
+    }
+
+    // 3. Fallback: If external tracking fails or no data, but we have a local order
+    if (localOrder) {
+      setShipment({
+        trackingNumber: localOrder.trackingId || `BILL-${localOrder.billingId}`,
+        status: localOrder.status,
+        currentLocation: "Origin Facility",
+        estimatedDelivery: "TBD",
+        origin: "Admin Portal",
+        receiver: localOrder.orderName,
+        destination: localOrder.mobile,
+        bookedDate: localOrder.createdAt,
+        shipmentType: "Admin Order",
+        weight: "Standard",
+        dimensions: "N/A",
+        history: [
+          {
+            date: localOrder.createdAt || "Unknown",
+            time: "10:00",
+            location: "System",
+            status: localOrder.status || "Pending",
+            remarks: localOrder.description || "Order processed via Admin Dashboard"
+          }
+        ]
+      });
+      setLoading(false);
+      return;
+    }
+
     
     // 2. Fallback to External API
     const { data, error: apiError } = await apiService.getTrackingDetails(number);
