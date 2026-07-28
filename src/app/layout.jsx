@@ -12,7 +12,7 @@ export const metadata = {
   },
   description: BRAND_DESCRIPTION,
   keywords: ["international courier", "cargo services", "express cargo", "Ahmedabad courier", "door pickup", "medicine delivery", "student courier", "global shipping", "FedEx partner", "DHL partner"],
-  authors: [{ name: "VEER Logistics Team" }],
+  authors: [{ name: "VEER International Team" }],
   openGraph: {
     title: `${BRAND_NAME} | Premium Global Logistics`,
     description: BRAND_DESCRIPTION,
@@ -57,19 +57,19 @@ export default function RootLayout({ children }) {
     "image": "https://veerlogistics.com/veer-international-logo.png",
     "@id": "https://veerlogistics.com/#organization",
     "url": "https://veerlogistics.com",
-    "telephone": "+917940051234",
+    "telephone": "+917600762570",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "102-105, Shanti Mall, Near S.G. Highway",
+      "streetAddress": "SHOP NO 28 HAREKRISHNA SOPING CENTER NEAR SHIVAJI CHOWK, NAVA NARODA",
       "addressLocality": "Ahmedabad",
       "addressRegion": "Gujarat",
-      "postalCode": "380054",
+      "postalCode": "382330",
       "addressCountry": "IN"
     },
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": 23.038552,
-      "longitude": 72.506161
+      "latitude": 23.085,
+      "longitude": 72.673
     },
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
@@ -85,9 +85,7 @@ export default function RootLayout({ children }) {
       "closes": "20:00"
     },
     "sameAs": [
-      "https://facebook.com/veerlogistics",
-      "https://twitter.com/veerlogistics",
-      "https://linkedin.com/company/veerlogistics"
+      "https://www.instagram.com/veer_international_courier?igsh=MWprd2gwZ3F0Y3NsaQ=="
     ]
   };
 

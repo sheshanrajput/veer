@@ -8,18 +8,18 @@ export const BRAND_TAGLINE = "Fast. Secure. Worldwide Delivery.";
 export const BRAND_DESCRIPTION = "Your trusted international courier and cargo partner based in Ahmedabad, delivering trust across the globe with speed and reliability.";
 
 export const CONTACT_INFO = {
-  phone: "+91 79 4005 1234",
-  whatsapp: "+91 9876543210",
-  email: "info@veerlogistics.com",
-  address: "102-105, Shanti Mall, Near S.G. Highway, Ahmedabad, Gujarat 380054",
+  phone: "+91 76007 62570",
+  whatsapp: "+91 76007 62570",
+  email: "veerinternationalcourier91@gmail.com",
+  address: "SHOP NO 28 HAREKRISHNA SOPING CENTER NEAR SHIVAJI CHOWK NAVA NARODA AHMEDABAD",
   hours: "Mon - Sat: 09:00 AM - 08:00 PM, Sunday: Closed",
   socials: {
-    facebook: "https://facebook.com/veerlogistics",
-    twitter: "https://twitter.com/veerlogistics",
-    linkedin: "https://linkedin.com/company/veerlogistics",
-    instagram: "https://instagram.com/veerlogistics"
+    facebook: "",
+    twitter: "",
+    linkedin: "",
+    instagram: "https://www.instagram.com/veer_international_courier?igsh=MWprd2gwZ3F0Y3NsaQ=="
   },
-  mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3671.597148560877!2d72.50616147610668!3d23.03855217916243!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e848aba5bd449%3A0x4fcca9d6a2f76846!2sSola%20Road%20%26%20SG%20Highway%20Intersection!5e0!3m2!1sen!2sin!4v1719600000000!5m2!1sen!2sin"
+  mapEmbedUrl: "https://maps.google.com/maps?q=SHOP%20NO%2028%20HAREKRISHNA%20SHOPPING%20CENTER%20NEAR%20SHIVAJI%20CHOWK%20NAVA%20NARODA%20AHMEDABAD&t=&z=15&ie=UTF8&iwloc=&output=embed"
 };
 
 export const NAV_LINKS = [

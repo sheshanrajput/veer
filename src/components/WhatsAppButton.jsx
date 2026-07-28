@@ -4,7 +4,7 @@ import { PhoneCall } from 'lucide-react';
 import { CONTACT_INFO } from '@/constants';
 
 export default function WhatsAppButton() {
-  const whatsappUrl = `https://wa.me/${CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '')}?text=Hi%20VEER%20Logistics%2C%20I%20would%20like%20to%20inquire%20about%20your%20international%20shipping%20services.`;
+  const whatsappUrl = `https://wa.me/${CONTACT_INFO.whatsapp.replace(/[^0-9]/g, '')}?text=Hi%20VEER%20International%20Courier%2C%20I%20would%20like%20to%20inquire%20about%20your%20international%20shipping%20services.`;
 
   return (
     <motion.a

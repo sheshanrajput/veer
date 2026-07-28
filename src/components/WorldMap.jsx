@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Globe, Shield, Clock, Award } from 'lucide-react';
 
 const MAP_HUBS = [
-  { id: "AMD", name: "Ahmedabad (HQ)", x: 615, y: 220, isOrigin: true, details: "VEER Logistics Central Hub" },
+  { id: "AMD", name: "Ahmedabad (HQ)", x: 615, y: 220, isOrigin: true, details: "VEER International Central Hub" },
   { id: "NYC", name: "New York (USA)", x: 260, y: 150, isOrigin: false, details: "Delivered in 3 Days" },
   { id: "LON", name: "London (UK)", x: 470, y: 110, isOrigin: false, details: "Delivered in 3 Days" },
   { id: "DXB", name: "Dubai (UAE)", x: 570, y: 200, isOrigin: false, details: "Delivered in 24 Hours" },

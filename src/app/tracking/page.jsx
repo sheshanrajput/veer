@@ -9,6 +9,7 @@ import {
 import { apiService } from '@/services/api';
 import TrackingTimeline from '@/components/TrackingTimeline';
 import TrackingMap from '@/components/TrackingMap';
+import { CONTACT_INFO } from '@/constants';
 
 function TrackingPageContent() {
   const searchParams = useSearchParams();
@@ -232,11 +233,11 @@ function TrackingPageContent() {
             <div className="grid grid-cols-2 gap-4 w-full pt-4 border-t border-black/[0.04]">
               <div className="text-left">
                 <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Ahmedabad Desk</span>
-                <p className="text-sm font-semibold text-dark mt-0.5">+91 79 4005 1234</p>
+                <p className="text-sm font-semibold text-dark mt-0.5">{CONTACT_INFO.phone}</p>
               </div>
               <div className="text-left">
                 <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Email Inquiry</span>
-                <p className="text-sm font-semibold text-dark mt-0.5">info@veerlogistics.com</p>
+                <p className="text-sm font-semibold text-dark mt-0.5">{CONTACT_INFO.email}</p>
               </div>
             </div>
 
