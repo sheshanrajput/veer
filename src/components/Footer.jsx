@@ -148,7 +148,7 @@ export default function Footer() {
                 allowFullScreen=""
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="VEER Logistics Location Map"
+                title="VEER International Location Map"
               />
             </div>
           </div>

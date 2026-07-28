@@ -386,10 +386,10 @@ export default function OrdersPage() {
                           onChange={handleInputChange}
                           className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white appearance-none focus:outline-none focus:border-orange-500 transition-colors cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                          <option value="Pending">Pending</option>
-                          <option value="Processing">Processing</option>
-                          <option value="Shipped">Shipped</option>
-                          <option value="Delivered">Delivered</option>
+                          <option value="Pending" className="bg-[#111] text-white">Pending</option>
+                          <option value="Processing" className="bg-[#111] text-white">Processing</option>
+                          <option value="Shipped" className="bg-[#111] text-white">Shipped</option>
+                          <option value="Delivered" className="bg-[#111] text-white">Delivered</option>
                         </select>
                         <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-neutral-500">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>

@@ -1,13 +1,33 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, FileText, Image as ImageIcon, LogOut, X, Package, MessageSquare, HelpCircle, Sliders } from 'lucide-react';
+import { LayoutDashboard, FileText, Image as ImageIcon, LogOut, X, Package, MessageSquare, HelpCircle, Sliders, Mail, Globe } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function Sidebar({ isOpen, onClose }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const fetchUnreadCount = async () => {
+      try {
+        const res = await fetch('/api/contact?limit=1');
+        const data = await res.json();
+        if (res.ok) {
+          setUnreadCount(data.unreadCount || 0);
+        }
+      } catch (err) {
+        console.error('Fetch unread count error:', err);
+      }
+    };
+
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 20000); // refresh every 20s
+    return () => clearInterval(interval);
+  }, [pathname]);
 
   const menuItems = [
     { name: 'Dashboard', path: '/veeradmin/dashboard', icon: LayoutDashboard },
@@ -15,6 +35,8 @@ export default function Sidebar({ isOpen, onClose }) {
     { name: 'Services', path: '/veeradmin/services', icon: FileText },
     { name: 'Gallery', path: '/veeradmin/gallery', icon: ImageIcon },
     { name: 'Orders', path: '/veeradmin/orders', icon: Package },
+    { name: 'Contact Messages', path: '/veeradmin/contacts', icon: Mail },
+    { name: 'Target Countries', path: '/veeradmin/countries', icon: Globe },
     { name: 'Testimonials', path: '/veeradmin/testimonials', icon: MessageSquare },
     { name: 'FAQs', path: '/veeradmin/faqs', icon: HelpCircle },
   ];
@@ -83,7 +105,12 @@ export default function Sidebar({ isOpen, onClose }) {
                 }`}
               >
                 <Icon size={18} className={isActive ? 'text-primary' : 'text-white/40'} />
-                <span>{item.name}</span>
+                <span className="flex-1">{item.name}</span>
+                {item.name === 'Contact Messages' && unreadCount > 0 && (
+                  <span className="bg-red-500 text-white text-[10px] font-bold h-5 min-w-[20px] px-1.5 rounded-full flex items-center justify-center shadow-md shadow-red-500/20">
+                    {unreadCount}
+                  </span>
+                )}
               </Link>
             );
           })}

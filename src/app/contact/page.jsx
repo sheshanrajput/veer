@@ -18,29 +18,67 @@ const contactSchema = z.object({
   country: z.string().min(2, "Select destination country"),
   service: z.string().min(2, "Please select service type"),
   message: z.string().min(10, "Message must be at least 10 characters"),
+  captcha: z.string().min(1, "Please solve the captcha"),
 });
 
 function ContactPageContent() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
+  const [dbCountries, setDbCountries] = useState([]);
+  const [dbServices, setDbServices] = useState([]);
+  const [captchaChallenge, setCaptchaChallenge] = useState({ num1: 0, num2: 0 });
 
   const searchParams = useSearchParams();
   const serviceParam = searchParams.get('service') || '';
 
+  const generateCaptcha = () => {
+    const n1 = Math.floor(Math.random() * 9) + 1;
+    const n2 = Math.floor(Math.random() * 9) + 1;
+    setCaptchaChallenge({ num1: n1, num2: n2 });
+  };
+
+  useEffect(() => {
+    generateCaptcha();
+
+    // Fetch countries
+    fetch('/api/countries')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.countries && data.countries.length > 0) {
+          setDbCountries(data.countries);
+        } else {
+          setDbCountries(COUNTRIES);
+        }
+      })
+      .catch(() => setDbCountries(COUNTRIES));
+
+    // Fetch services
+    fetch('/api/services?status=active&limit=100')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.services && data.services.length > 0) {
+          setDbServices(data.services);
+        } else {
+          setDbServices([]);
+        }
+      })
+      .catch(() => setDbServices([]));
+  }, []);
+
   // Determine standard match
   let defaultServiceValue = "";
-  if (serviceParam) {
+  if (serviceParam && dbServices.length > 0) {
     const s = serviceParam.toLowerCase();
-    if (s.includes("international")) defaultServiceValue = "international";
-    else if (s.includes("cargo") || s.includes("air")) defaultServiceValue = "air-cargo";
-    else if (s.includes("medicine")) defaultServiceValue = "medicine";
-    else if (s.includes("student")) defaultServiceValue = "student";
-    else if (s.includes("commercial")) defaultServiceValue = "commercial";
-    else defaultServiceValue = "other";
+    const matchedService = dbServices.find(
+      srv => srv.slug === s || srv.title.toLowerCase().includes(s)
+    );
+    if (matchedService) {
+      defaultServiceValue = matchedService.title;
+    }
   }
 
-  const { register, handleSubmit, formState: { errors }, reset } = useForm({
+  const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm({
     resolver: zodResolver(contactSchema),
     defaultValues: {
       name: "",
@@ -49,34 +87,64 @@ function ContactPageContent() {
       country: "",
       service: defaultServiceValue,
       message: "",
+      captcha: "",
     }
   });
 
   // Sync default value if it changes
   useEffect(() => {
     if (defaultServiceValue) {
+      setValue("service", defaultServiceValue);
+    }
+  }, [defaultServiceValue, setValue]);
+
+  const onSubmit = async (data) => {
+    const expectedAnswer = captchaChallenge.num1 + captchaChallenge.num2;
+    if (parseInt(data.captcha) !== expectedAnswer) {
+      setError("Incorrect captcha answer. Please try again.");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: data.name,
+          phone: data.phone,
+          email: data.email,
+          country: data.country,
+          service: data.service,
+          message: data.message,
+          num1: captchaChallenge.num1,
+          num2: captchaChallenge.num2,
+          captchaAnswer: data.captcha
+        })
+      });
+
+      const resData = await response.json();
+      if (!response.ok) {
+        throw new Error(resData.error || 'Failed to submit form');
+      }
+
+      setSuccess(true);
       reset({
         name: "",
         phone: "",
         email: "",
         country: "",
-        service: defaultServiceValue,
+        service: "",
         message: "",
+        captcha: "",
       });
-    }
-  }, [defaultServiceValue, reset]);
-
-  const onSubmit = async (data) => {
-    setLoading(true);
-    setError(null);
-    try {
-      // Simulate form submission API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      setSuccess(true);
-      reset();
+      generateCaptcha();
       setTimeout(() => setSuccess(false), 5000);
     } catch (err) {
-      setError("Failed to send message. Please try again.");
+      setError(err.message || "Failed to send message. Please try again.");
     }
     setLoading(false);
   };
@@ -163,8 +231,8 @@ function ContactPageContent() {
                   className="w-full bg-black/[0.02] border border-black/5 rounded-xl py-3.5 px-4 text-sm text-dark focus:outline-none focus:border-primary transition-colors"
                 >
                   <option value="">Select country...</option>
-                  {COUNTRIES.map((c) => (
-                    <option key={c.code} value={c.name}>{c.name}</option>
+                  {dbCountries.map((c) => (
+                    <option key={c.id || c.code} value={c.name}>{c.name} ({c.code})</option>
                   ))}
                 </select>
                 {errors.country && <span className="text-xs text-error">{errors.country.message}</span>}
@@ -177,12 +245,20 @@ function ContactPageContent() {
                   className="w-full bg-black/[0.02] border border-black/5 rounded-xl py-3.5 px-4 text-sm text-dark focus:outline-none focus:border-primary transition-colors"
                 >
                   <option value="">Select service mode...</option>
-                  <option value="international">International Courier</option>
-                  <option value="air-cargo">Air Cargo</option>
-                  <option value="medicine">Medicine Courier</option>
-                  <option value="student">Student Cargo</option>
-                  <option value="commercial">Commercial/B2B Cargo</option>
-                  <option value="other">Other / Custom Logistics</option>
+                  {dbServices.length > 0 ? (
+                    dbServices.map((srv) => (
+                      <option key={srv.id} value={srv.title}>{srv.title}</option>
+                    ))
+                  ) : (
+                    <>
+                      <option value="International Courier">International Courier</option>
+                      <option value="Air Cargo">Air Cargo</option>
+                      <option value="Medicine Courier">Medicine Courier</option>
+                      <option value="Student Cargo">Student Cargo</option>
+                      <option value="Commercial/B2B Cargo">Commercial/B2B Cargo</option>
+                      <option value="Other / Custom Logistics">Other / Custom Logistics</option>
+                    </>
+                  )}
                 </select>
                 {errors.service && <span className="text-xs text-error">{errors.service.message}</span>}
               </div>
@@ -196,6 +272,28 @@ function ContactPageContent() {
                   className="w-full bg-black/[0.02] border border-black/5 rounded-xl py-3.5 px-4 text-sm text-dark placeholder-dark/30 focus:outline-none focus:border-primary transition-colors resize-none"
                 />
                 {errors.message && <span className="text-xs text-error">{errors.message.message}</span>}
+              </div>
+
+              {/* Math Captcha Verification */}
+              <div className="flex flex-col gap-2 md:col-span-2 bg-slate-50 border border-slate-100 rounded-xl p-4">
+                <label className="text-xs font-bold text-dark/70 uppercase tracking-wider flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-primary" />
+                  Security Verification (Captcha)
+                </label>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mt-1">
+                  <div className="bg-primary/10 text-primary font-bold text-sm px-4 py-2.5 rounded-lg border border-primary/20 select-none">
+                    What is {captchaChallenge.num1} + {captchaChallenge.num2} ?
+                  </div>
+                  <div className="flex-1 w-full">
+                    <input
+                      type="text"
+                      placeholder="Enter your answer"
+                      {...register("captcha")}
+                      className="w-full bg-white border border-black/10 rounded-lg py-2.5 px-3 text-sm text-dark placeholder-dark/30 focus:outline-none focus:border-primary transition-colors"
+                    />
+                  </div>
+                </div>
+                {errors.captcha && <span className="text-xs text-error mt-1">{errors.captcha.message}</span>}
               </div>
 
               <button

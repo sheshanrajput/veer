@@ -1,3 +1,5 @@
+import { CONTACT_INFO } from '@/constants';
+
 export default function PrivacyPage() {
   return (
     <div className="bg-background pb-24">
@@ -51,7 +53,7 @@ export default function PrivacyPage() {
         <div>
           <h2 className="font-heading font-bold text-xl sm:text-2xl text-dark mb-4">5. Customer Rights</h2>
           <p>
-            You retain the right to query, alter, or purge your shipper records from our systems by dropping an email to our support desk: <code className="text-primary font-bold">info@veerlogistics.com</code>.
+            You retain the right to query, alter, or purge your shipper records from our systems by dropping an email to our support desk: <code className="text-primary font-bold">{CONTACT_INFO.email}</code>.
           </p>
         </div>
 

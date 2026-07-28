@@ -15,6 +15,8 @@ export default async function DashboardPage() {
     recentUploadsCount,
     latestServices,
     latestGallery,
+    unreadMessagesCount,
+    totalCountries,
   ] = await Promise.all([
     prisma.service.count(),
     prisma.service.count({ where: { status: true } }),
@@ -34,6 +36,8 @@ export default async function DashboardPage() {
       orderBy: { createdAt: 'desc' },
       take: 5,
     }),
+    prisma.contactMessage.count({ where: { status: 'Unread' } }),
+    prisma.targetCountry.count(),
   ]);
 
   const stats = {
@@ -41,6 +45,8 @@ export default async function DashboardPage() {
     activeServices,
     totalGallery,
     recentUploads: recentUploadsCount,
+    unreadMessages: unreadMessagesCount,
+    totalCountries,
   };
 
   // Build Recent Activity Feed

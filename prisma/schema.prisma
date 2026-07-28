@@ -93,3 +93,29 @@ model HeroSlide {
 
   @@map("hero_slides")
 }
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  email     String
+  country   String
+  service   String
+  message   String   @db.Text
+  status    String   @default("Unread")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("contact_messages")
+}
+
+model TargetCountry {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  name      String
+  zone      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("target_countries")
+}

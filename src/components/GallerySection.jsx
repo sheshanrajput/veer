@@ -130,7 +130,7 @@ export default function GallerySection() {
           <div className="max-w-2xl text-left">
             
             <h2 className="font-heading font-black text-2xl sm:text-4xl md:text-5xl text-dark tracking-tight leading-none">
-              VEER Logistics in Action
+              VEER International in Action
             </h2>
             <p className="text-dark/60 text-sm md:text-base mt-4 leading-relaxed">
               Explore live snapshots of our logistics operations. Witness our trans-continental air cargo routing, high-capacity container vessels, and automated warehouse sorting centers.
