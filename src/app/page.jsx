@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import { 
   BRAND_NAME, BRAND_TAGLINE, BRAND_DESCRIPTION, 
-  SERVICES, WHY_CHOOSE_US, SHIPPING_PROCESS, TESTIMONIALS, BLOGS, CONTACT_INFO 
+  SERVICES, WHY_CHOOSE_US, SHIPPING_PROCESS, TESTIMONIALS, BLOGS, CONTACT_INFO,
+  FAQS
 } from '@/constants';
 import StatCounters from '@/components/StatCounters';
 import TrustedBrands from '@/components/TrustedBrands';

@@ -39,37 +39,37 @@ const SHIPPING_MODES = [
   }
 ];
 
-// Image slider data for Logistics
-const HERO_IMAGES = [
-  {
-    url: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2000&auto=format&fit=crop",
-    title: "Priority Air Cargo",
-    location: "Ahmedabad Airport Cargo Hub",
-    stats: { value: "3-5 Days", label: "Worldwide Transit" },
-    feature: "Express Custom Clearance"
-  },
-  {
-    url: "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?q=80&w=2000&auto=format&fit=crop",
-    title: "Global Supply Chain",
-    location: "Commercial Sea Freights",
-    stats: { value: "220+", label: "Countries Connected" },
-    feature: "Door-to-Door Logistics"
-  },
-  {
-    url: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?q=80&w=2000&auto=format&fit=crop",
-    title: "Secure Last-Mile Delivery",
-    location: "Express Logistics Network",
-    stats: { value: "99.8%", label: "Delivery Success Rate" },
-    feature: "FDA & Document Clearing"
-  },
-  {
-    url: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000&auto=format&fit=crop",
-    title: "Reliable Air Express",
-    location: "Scheduled Cargo Flights",
-    stats: { value: "24/7", label: "Hotline Support" },
-    feature: "Transit Insurance Cover"
-  }
-];
+// // Image slider data for Logistics
+// const HERO_IMAGES = [
+//   {
+//     url: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2000&auto=format&fit=crop",
+//     title: "Priority Air Cargo",
+//     location: "Ahmedabad Airport Cargo Hub",
+//     stats: { value: "3-5 Days", label: "Worldwide Transit" },
+//     feature: "Express Custom Clearance"
+//   },
+//   {
+//     url: "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?q=80&w=2000&auto=format&fit=crop",
+//     title: "Global Supply Chain",
+//     location: "Commercial Sea Freights",
+//     stats: { value: "220+", label: "Countries Connected" },
+//     feature: "Door-to-Door Logistics"
+//   },
+//   {
+//     url: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?q=80&w=2000&auto=format&fit=crop",
+//     title: "Secure Last-Mile Delivery",
+//     location: "Express Logistics Network",
+//     stats: { value: "99.8%", label: "Delivery Success Rate" },
+//     feature: "FDA & Document Clearing"
+//   },
+//   {
+//     url: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000&auto=format&fit=crop",
+//     title: "Reliable Air Express",
+//     location: "Scheduled Cargo Flights",
+//     stats: { value: "24/7", label: "Hotline Support" },
+//     feature: "Transit Insurance Cover"
+//   }
+// ];
 
 // --- Sub-Components ---
 
@@ -438,7 +438,7 @@ function ImageSlider({ slides }) {
 // --- Main Component ---
 
 export default function HeroSection({ slides = [] }) {
-  const activeSlides = slides && slides.length > 0 ? slides : HERO_IMAGES;
+  const activeSlides = slides && slides.length > 0 ? slides : [];
 
   return (
     <section className="relative min-h-screen flex items-center bg-slate-50/50 overflow-hidden pt-24 pb-12 border-b border-black/[0.02]">
