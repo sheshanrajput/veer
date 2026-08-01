@@ -1,35 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getAdminSession } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
-
-// Helper to validate and save uploaded image
-async function saveImage(file) {
-  if (!file || typeof file === 'string' || file.size === 0) return null;
-  
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-  
-  const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!allowedExtensions.includes(ext)) {
-    throw new Error('Only jpg, jpeg, png, and webp images are allowed.');
-  }
-  
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error('File size must be under 5MB.');
-  }
-
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-  await mkdir(uploadDir, { recursive: true });
-
-  const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-  const filePath = path.join(uploadDir, filename);
-  await writeFile(filePath, buffer);
-  
-  return `/uploads/${filename}`;
-}
+import { saveImage } from '@/lib/upload';
 
 // GET: Fetch list of testimonials
 export async function GET(req) {

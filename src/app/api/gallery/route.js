@@ -1,38 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getAdminSession } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
-
-// Helper to validate and save uploaded media (image/video)
-async function saveMedia(file) {
-  if (!file || typeof file === 'string' || file.size === 0) return null;
-  
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-  
-  const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm', 'ogg', 'mov'];
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!allowedExtensions.includes(ext)) {
-    throw new Error('Only images (jpg, jpeg, png, webp) and videos (mp4, webm, ogg, mov) are allowed.');
-  }
-  
-  const isVideo = ['mp4', 'webm', 'ogg', 'mov'].includes(ext);
-  const maxSize = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024; // 50MB for video, 5MB for image
-
-  if (file.size > maxSize) {
-    throw new Error(`File size must be under ${isVideo ? '50MB' : '5MB'}.`);
-  }
-
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-  await mkdir(uploadDir, { recursive: true });
-
-  const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-  const filePath = path.join(uploadDir, filename);
-  await writeFile(filePath, buffer);
-  
-  return `/uploads/${filename}`;
-}
+import { saveMedia } from '@/lib/upload';
 
 // GET: Fetch gallery list (public)
 export async function GET(req) {

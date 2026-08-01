@@ -1,35 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getAdminSession } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
-
-// Helper to validate and save uploaded image or video
-async function saveMedia(file) {
-  if (!file || typeof file === 'string' || file.size === 0) return null;
-  
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-  
-  const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm', 'ogg', 'mov'];
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!allowedExtensions.includes(ext)) {
-    throw new Error('Only images (jpg, jpeg, png, webp) and videos (mp4, webm, ogg, mov) are allowed.');
-  }
-  
-  if (file.size > 50 * 1024 * 1024) {
-    throw new Error('File size must be under 50MB.');
-  }
-
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-  await mkdir(uploadDir, { recursive: true });
-
-  const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-  const filePath = path.join(uploadDir, filename);
-  await writeFile(filePath, buffer);
-  
-  return `/uploads/${filename}`;
-}
+import { saveMedia } from '@/lib/upload';
 
 export async function PUT(req, { params }) {
   try {
