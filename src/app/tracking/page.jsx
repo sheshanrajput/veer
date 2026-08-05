@@ -4,7 +4,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
   Search, ShieldAlert, ArrowLeft, Package, MapPin, Calendar, 
-  Weight, Ruler, Tag, FileText, CheckCircle2, ChevronRight, HelpCircle
+  Weight, Ruler, Tag, FileText, CheckCircle2, ChevronRight, HelpCircle, Plane
 } from 'lucide-react';
 import { apiService } from '@/services/api';
 import TrackingTimeline from '@/components/TrackingTimeline';
@@ -83,23 +83,35 @@ function TrackingPageContent() {
           const derivedStatus = details.Status || (events.length > 0 ? events[0].EventDescription : "Information Received");
           setShipment({
             trackingNumber: details.Awbno,
+            forwardingNumber: details.FwdAwbNo || details.FwdNo || details.ForwardingNo || "",
+            forwardingUrl: details.FwdAwbUrl || "",
             status: derivedStatus,
             currentLocation: details.Sector || details.Destination,
             estimatedDelivery: details.DeliveryDate ? new Date(details.DeliveryDate).toLocaleDateString() : "TBD",
-            origin: "N/A", // API doesn't provide origin explicitly
+            origin: details.Origin || (events.length > 0 ? events[events.length - 1].Location : "N/A"),
             receiver: details.Consignee || (localOrder ? localOrder.orderName : 'Unknown'),
             destination: details.Destination || (localOrder ? localOrder.mobile : 'Unknown'),
             bookedDate: details.Shipdate ? new Date(details.Shipdate).toLocaleDateString() : (localOrder ? localOrder.createdAt : "Unknown"),
             shipmentType: details.Service || "Standard",
             weight: details.Weight || "Standard",
             dimensions: "N/A",
-            history: events.map(ev => ({
-              date: new Date(ev.EventDate).toLocaleDateString(),
-              time: ev.EventTime,
-              location: ev.Location,
-              status: ev.EventDescription,
-              remarks: ev.EventCode
-            }))
+            history: events.map(ev => {
+              let displayDate = ev.EventDate || '';
+              if (displayDate.includes('-')) {
+                const parts = displayDate.split('-');
+                if (parts.length === 3) {
+                  // Convert YYYY-MM-DD to DD/MM/YYYY
+                  displayDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                }
+              }
+              return {
+                date: displayDate,
+                time: ev.EventTime,
+                location: ev.Location,
+                status: ev.EventDescription,
+                remarks: ev.EventCode
+              };
+            })
           });
           setLoading(false);
           return; // Successfully fetched from external API!
@@ -211,11 +223,105 @@ function TrackingPageContent() {
       {/* 2. MAIN LOGISTICS BOARD */}
       <section className="max-w-7xl mx-auto px-6 md:px-8 mt-12 relative z-20">
         
-        {/* Loading State */}
+        {/* Premium Skeleton Loading State */}
         {loading && (
-          <div className="flex flex-col gap-6 max-w-4xl mx-auto py-12">
-            <div className="h-44 w-full bg-white rounded-3xl animate-pulse border border-black/[0.04]" />
-            <div className="h-64 w-full bg-white rounded-3xl animate-pulse border border-black/[0.04]" />
+          <div className="flex flex-col gap-8 max-w-7xl mx-auto py-6 animate-pulse">
+            
+            {/* Banner Skeleton */}
+            <div className="glass-card rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-black/[0.06] shrink-0" />
+                <div className="space-y-2">
+                  <div className="h-2.5 w-24 bg-black/[0.06] rounded-full" />
+                  <div className="h-6 w-36 bg-black/[0.08] rounded-lg" />
+                  <div className="h-2 w-28 bg-black/[0.04] rounded-full" />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-8">
+                <div className="space-y-2">
+                  <div className="h-2.5 w-20 bg-black/[0.06] rounded-full" />
+                  <div className="h-4 w-28 bg-black/[0.08] rounded-md" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-2.5 w-24 bg-black/[0.06] rounded-full" />
+                  <div className="h-4 w-28 bg-black/[0.08] rounded-md" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-2.5 w-24 bg-black/[0.06] rounded-full" />
+                  <div className="h-4 w-28 bg-black/[0.08] rounded-md" />
+                </div>
+              </div>
+            </div>
+
+            {/* Timeline Skeleton */}
+            <div className="glass-card rounded-[28px] p-6 md:p-8 space-y-6">
+              <div className="h-3 w-40 bg-black/[0.06] rounded-full" />
+              <div className="flex justify-between items-center relative py-4">
+                <div className="absolute left-0 right-0 h-1 bg-black/[0.04] z-0" />
+                <div className="w-6 h-6 rounded-full bg-black/[0.08] border-4 border-white z-10" />
+                <div className="w-6 h-6 rounded-full bg-black/[0.06] border-4 border-white z-10" />
+                <div className="w-6 h-6 rounded-full bg-black/[0.06] border-4 border-white z-10" />
+                <div className="w-6 h-6 rounded-full bg-black/[0.06] border-4 border-white z-10" />
+                <div className="w-6 h-6 rounded-full bg-black/[0.04] border-4 border-white z-10" />
+              </div>
+            </div>
+
+            {/* Grid Columns Skeleton */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              
+              {/* Left Column: Specifications Card */}
+              <div className="lg:col-span-6 glass-card rounded-[28px] p-6 md:p-8 flex flex-col justify-between">
+                <div className="h-5 w-44 bg-black/[0.08] rounded-lg mb-8" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className="flex gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-black/[0.06] shrink-0" />
+                      <div className="space-y-2 w-full">
+                        <div className="h-2.5 w-16 bg-black/[0.06] rounded-full" />
+                        <div className="h-4 w-3/4 bg-black/[0.08] rounded-md" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Column: Route Map Skeleton */}
+              <div className="lg:col-span-6 w-full bg-dark-light rounded-[24px] border border-white/5 p-6 md:p-8 flex flex-col justify-center min-h-[300px]">
+                <div className="flex items-center justify-between w-full gap-4 relative py-8">
+                  {/* Origin */}
+                  <div className="flex flex-col items-center gap-2 shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10" />
+                    <div className="h-2.5 w-10 bg-white/10 rounded-full mt-2" />
+                    <div className="h-3 w-16 bg-white/20 rounded-md mt-1" />
+                  </div>
+                  {/* Flight line */}
+                  <div className="flex-1 h-0.5 border-t-2 border-dashed border-white/10" />
+                  {/* Destination */}
+                  <div className="flex flex-col items-center gap-2 shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10" />
+                    <div className="h-2.5 w-14 bg-white/10 rounded-full mt-2" />
+                    <div className="h-3 w-16 bg-white/20 rounded-md mt-1" />
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Scan History Table Skeleton */}
+            <div className="glass-card rounded-[28px] p-6 md:p-8 space-y-6">
+              <div className="h-5 w-44 bg-black/[0.08] rounded-lg" />
+              <div className="space-y-4 pt-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex justify-between items-center py-3 border-b border-black/[0.02] last:border-0 gap-4">
+                    <div className="h-4 w-1/4 bg-black/[0.06] rounded-md" />
+                    <div className="h-4 w-1/4 bg-black/[0.08] rounded-md" />
+                    <div className="h-4 w-1/6 bg-black/[0.06] rounded-md" />
+                    <div className="h-4 w-1/4 bg-black/[0.04] rounded-md" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
           </div>
         )}
 
@@ -297,6 +403,41 @@ function TrackingPageContent() {
                 <div>
                   <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Consignment Number</span>
                   <h2 className="font-numbers font-black text-2xl text-dark leading-tight">{shipment.trackingNumber}</h2>
+                  <div className="text-xs text-dark/50 mt-1.5 font-semibold">
+                    Forwarding No:{" "}
+                    {shipment.forwardingNumber ? (() => {
+                      const fwdNos = String(shipment.forwardingNumber).split('|');
+                      const fwdUrls = shipment.forwardingUrl ? String(shipment.forwardingUrl).split('|') : [];
+                      
+                      return (
+                        <span className="inline-flex flex-wrap items-center gap-2 ml-1">
+                          {fwdNos.map((no, idx) => {
+                            const url = fwdUrls[idx] || '';
+                            return (
+                              <span key={idx} className="inline-flex items-center">
+                                {idx > 0 && <span className="text-dark/40 mr-2">,</span>}
+                                {url ? (
+                                  <a
+                                    href={url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-primary text-sm font-black hover:underline inline-flex items-center gap-0.5"
+                                  >
+                                    {no}
+                                    <span className="text-xs font-normal">↗</span>
+                                  </a>
+                                ) : (
+                                  <span className="text-primary text-sm font-black">{no}</span>
+                                )}
+                              </span>
+                            );
+                          })}
+                        </span>
+                      );
+                    })() : (
+                      <span className="text-amber-600 font-medium italic ml-1">Pending / Not provided by API</span>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -309,12 +450,15 @@ function TrackingPageContent() {
                   <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Last Scanned Node</span>
                   <p className="text-base font-heading font-bold text-dark mt-0.5">{shipment.currentLocation}</p>
                 </div>
-                <div>
-                  <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Est. Delivery</span>
-                  <p className="text-base font-heading font-bold text-success mt-0.5">{shipment.estimatedDelivery}</p>
-                </div>
+                {shipment.estimatedDelivery && shipment.estimatedDelivery !== "TBD" && (
+                  <div>
+                    <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Est. Delivery</span>
+                    <p className="text-base font-heading font-bold text-success mt-0.5">{shipment.estimatedDelivery}</p>
+                  </div>
+                )}
               </div>
             </div>
+
 
             {/* Timeline component */}
             <div className="glass-card rounded-[28px] p-6 md:p-8">
@@ -323,7 +467,7 @@ function TrackingPageContent() {
             </div>
 
             {/* Two Column details: Metadata vs Map */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               
               {/* Left Column: Shipment Specs */}
               <div className="lg:col-span-6 glass-card rounded-[28px] p-6 md:p-8">
@@ -368,32 +512,13 @@ function TrackingPageContent() {
                     </div>
                   </div>
 
-                  {/* Weight details */}
-                  <div className="flex gap-3">
-                    <Weight className="w-5 h-5 text-dark/60 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Physical Weight</span>
-                      <p className="text-sm font-semibold text-dark mt-0.5">{shipment.weight}</p>
-                    </div>
-                  </div>
 
-                  {/* Dimension details */}
-                  <div className="flex gap-3">
-                    <Ruler className="w-5 h-5 text-dark/60 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-[10px] text-dark/40 uppercase font-bold tracking-wider">Dimensions (L x W x H)</span>
-                      <p className="text-sm font-semibold text-dark mt-0.5">{shipment.dimensions}</p>
-                    </div>
-                  </div>
+
+
 
                 </div>
 
-                <div className="bg-primary/5 rounded-xl p-4 flex gap-3 mt-8 border border-primary/10">
-                  <FileText className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                  <p className="text-xs text-dark/70 leading-relaxed">
-                    Customs clearance documentation compiled and cataloged at Ahmedabad Airport cargo branch. No issues reported.
-                  </p>
-                </div>
+
               </div>
 
               {/* Right Column: Live Map */}
@@ -406,7 +531,8 @@ function TrackingPageContent() {
             {/* Tracking Scan History Table */}
             <div className="glass-card rounded-[28px] overflow-hidden p-6 md:p-8">
               <h3 className="font-heading font-bold text-xl text-dark mb-6">Scan Operations History</h3>
-              <div className="overflow-x-auto">
+              {/* Desktop Table View (hidden on mobile) */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-black/[0.04]">
@@ -440,6 +566,39 @@ function TrackingPageContent() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Card List View (hidden on desktop) */}
+              <div className="block md:hidden space-y-4">
+                {shipment.history.map((row, index) => (
+                  <div 
+                    key={index} 
+                    className="p-4 rounded-2xl bg-black/[0.015] border border-black/[0.04] flex flex-col gap-3"
+                  >
+                    {/* Location and Status badge */}
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="flex items-center gap-1.5 text-sm font-bold text-dark">
+                        <MapPin className="w-4 h-4 text-primary shrink-0" />
+                        <span>{row.location}</span>
+                      </div>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                        row.status === "Delivered"
+                          ? "bg-success/10 text-success"
+                          : "bg-primary/10 text-primary"
+                      }`}>
+                        {row.status}
+                      </span>
+                    </div>
+
+                    {/* Description and Date */}
+                    <div className="flex flex-col gap-1 pt-2 border-t border-black/[0.03]">
+                      <p className="text-xs text-dark/80 font-medium leading-relaxed">{row.remarks}</p>
+                      <div className="text-[10px] font-semibold text-dark/40 font-numbers mt-1">
+                        {row.date} <span className="font-normal">{row.time}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Navigation, Compass, ShieldAlert } from 'lucide-react';
+import { MapPin, Navigation, Compass, ShieldAlert, Plane } from 'lucide-react';
 
 export default function TrackingMap({ shipmentData }) {
   const [coords, setCoords] = useState(null);
@@ -12,24 +12,90 @@ export default function TrackingMap({ shipmentData }) {
     }
   }, [shipmentData]);
 
+  const originStr = shipmentData?.origin || "Ahmedabad, IN";
+  const destStr = shipmentData?.destination || "United States";
+  const currentLoc = shipmentData?.currentLocation || "In Transit";
+
   if (!coords) {
     return (
-      <div className="w-full h-80 rounded-2xl bg-dark-light border border-white/5 flex items-center justify-center">
-        <div className="text-center text-white/50">
-          <ShieldAlert className="w-8 h-8 text-accent mx-auto mb-2" />
-          <p className="text-sm">Coordinates unavailable for this parcel type.</p>
+      <div className="w-full bg-dark-light rounded-[24px] border border-white/5 overflow-hidden p-6 md:p-8 shadow-premium relative flex flex-col justify-center min-h-[300px] h-full">
+        <style dangerouslySetInnerHTML={{__html: `
+          @keyframes flightGlideDark {
+            0% {
+              left: 0%;
+              transform: translate(-50%, -50%) rotate(0deg);
+            }
+            48% {
+              transform: translate(-50%, -50%) rotate(0deg);
+            }
+            50% {
+              transform: translate(-50%, -50%) rotate(10deg);
+            }
+            52% {
+              transform: translate(-50%, -50%) rotate(0deg);
+            }
+            98% {
+              left: 98%;
+              transform: translate(-50%, -50%) rotate(0deg);
+            }
+            100% {
+              left: 98%;
+              transform: translate(-50%, -50%) rotate(0deg);
+            }
+          }
+          .animate-flight-glide-dark {
+            animation: flightGlideDark 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            top: 50%;
+          }
+        `}} />
+
+        <div className="flex items-center justify-between w-full gap-4 relative py-8">
+          
+          {/* Origin Pin */}
+          <div className="flex flex-col items-center text-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-primary/20 text-primary flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10 animate-pulse">
+              <MapPin className="w-6 h-6" />
+            </div>
+            <span className="text-[10px] text-white/40 uppercase font-bold tracking-wider mt-2">Origin</span>
+            <span className="font-heading font-bold text-sm text-white mt-1 max-w-[120px] truncate" title={originStr}>
+              {originStr.split(',')[0]}
+            </span>
+          </div>
+
+          {/* Animated Flight Path */}
+          <div className="flex-1 min-h-[48px] flex items-center relative px-2">
+            {/* Dashed background line */}
+            <div className="absolute left-0 right-0 h-[2px] border-t-2 border-dashed border-white/10 z-0"></div>
+            
+            {/* Glowing progress line */}
+            <div className="absolute left-0 h-[2px] bg-gradient-to-r from-primary via-accent to-secondary z-10" style={{ width: '100%' }}></div>
+            
+            {/* Airplane Icon */}
+            <div className="absolute z-20 animate-flight-glide-dark" style={{ left: '0%', transform: 'translateY(-50%)' }}>
+              <div className="w-9 h-9 rounded-2xl bg-accent text-white flex items-center justify-center shadow-lg shadow-accent/40 border border-white/20 rotate-90">
+                <Plane className="w-5 h-5" />
+              </div>
+            </div>
+          </div>
+
+          {/* Destination Pin */}
+          <div className="flex flex-col items-center text-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-accent/20 text-accent flex items-center justify-center border border-accent/30 shadow-lg shadow-accent/10">
+              <MapPin className="w-6 h-6" />
+            </div>
+            <span className="text-[10px] text-white/40 uppercase font-bold tracking-wider mt-2">Destination</span>
+            <span className="font-heading font-bold text-sm text-white mt-1 max-w-[120px] truncate" title={destStr}>
+              {destStr.split(',')[0]}
+            </span>
+          </div>
+
         </div>
       </div>
     );
   }
 
-  // Simulated GPS route mapping using vector geometry
-  const originStr = shipmentData.origin || "Ahmedabad, IN";
-  const destStr = shipmentData.destination || "United States";
-  const currentLoc = shipmentData.currentLocation || "In Transit";
-
   return (
-    <div className="w-full bg-dark-light rounded-[24px] border border-white/5 overflow-hidden p-6 shadow-premium relative">
+    <div className="w-full bg-dark-light rounded-[24px] border border-white/5 overflow-hidden p-6 shadow-premium relative h-full flex flex-col justify-between">
       {/* Map Stats Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/5 mb-6">
         <div className="flex items-center gap-3">
@@ -50,7 +116,7 @@ export default function TrackingMap({ shipmentData }) {
       </div>
 
       {/* Simulated Vector Route Plotter */}
-      <div className="relative w-full h-64 bg-dark rounded-2xl border border-white/5 overflow-hidden flex items-center justify-center p-4">
+      <div className="relative flex-1 w-full min-h-[240px] bg-dark rounded-2xl border border-white/5 overflow-hidden flex items-center justify-center p-4">
         {/* Radar grids */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
         <div className="absolute inset-0 opacity-5 bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
