@@ -2,7 +2,9 @@ import { Space_Grotesk, Inter, Sora } from 'next/font/google';
 import ClientLayoutWrapper from '@/components/ClientLayoutWrapper';
 import '@/app/globals.css';
 import { BRAND_NAME, BRAND_DESCRIPTION } from '@/constants';
-
+import { headers } from 'next/headers';
+import prisma from '@/lib/prisma';
+import UnderConstruction from '@/components/UnderConstruction';
 
 export const metadata = {
   metadataBase: new URL('https://veerlogistics.com'),
@@ -48,7 +50,29 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const headersList = await headers();
+  const pathname = headersList.get('x-pathname') || '';
+  const isAdmin = pathname.startsWith('/veeradmin') || pathname.startsWith('/api');
+
+  let websiteLive = true;
+  if (!isAdmin) {
+    try {
+      if (prisma.siteSetting) {
+        const liveSetting = await prisma.siteSetting.findUnique({
+          where: { key: 'website_live' }
+        });
+        if (liveSetting) {
+          websiteLive = liveSetting.value === 'true';
+        }
+      } else {
+        console.warn("Prisma client is missing 'siteSetting' model. Defaulting website to Live.");
+      }
+    } catch (error) {
+      console.error("Error reading site settings:", error);
+    }
+  }
+
   // Structured Schema.org data for local logistics business
   const schemaMarkup = {
     "@context": "https://schema.org",
@@ -98,9 +122,13 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
-        <ClientLayoutWrapper>
-          {children}
-        </ClientLayoutWrapper>
+        {websiteLive ? (
+          <ClientLayoutWrapper>
+            {children}
+          </ClientLayoutWrapper>
+        ) : (
+          <UnderConstruction />
+        )}
       </body>
     </html>
   );

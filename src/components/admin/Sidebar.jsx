@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, FileText, Image as ImageIcon, LogOut, X, Package, MessageSquare, HelpCircle, Sliders, Mail, Globe } from 'lucide-react';
+import { LayoutDashboard, FileText, Image as ImageIcon, LogOut, X, Package, MessageSquare, HelpCircle, Sliders, Mail, Globe, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -39,6 +39,7 @@ export default function Sidebar({ isOpen, onClose }) {
     { name: 'Target Countries', path: '/veeradmin/countries', icon: Globe },
     { name: 'Testimonials', path: '/veeradmin/testimonials', icon: MessageSquare },
     { name: 'FAQs', path: '/veeradmin/faqs', icon: HelpCircle },
+    { name: 'Site Settings', path: '/veeradmin/settings', icon: Settings },
   ];
 
   const handleLogout = async () => {
