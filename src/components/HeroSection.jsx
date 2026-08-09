@@ -314,9 +314,9 @@ function ImageSlider({ slides }) {
             onDragEnd={onDragEnd}
             className="absolute inset-0"
           >
-            {currentImage && isVideoUrl(activeUrl) ? (
+            {currentImage && (isVideoUrl(currentImage.url) || (currentImage.mobileUrl && isVideoUrl(currentImage.mobileUrl))) ? (
               <video 
-                src={activeUrl} 
+                src={isMobile && currentImage.mobileUrl ? currentImage.mobileUrl : currentImage.url} 
                 className="w-full h-full object-cover pointer-events-none"
                 autoPlay
                 loop
@@ -325,11 +325,18 @@ function ImageSlider({ slides }) {
               />
             ) : (
               currentImage && (
-                <img 
-                  src={activeUrl} 
-                  alt={currentImage.title}
-                  className="w-full h-full object-cover pointer-events-none" // prevent standard image drag
-                />
+                <picture className="w-full h-full block">
+                  {currentImage.mobileUrl && (
+                    <source media="(max-width: 767px)" srcSet={currentImage.mobileUrl} />
+                  )}
+                  <img 
+                    src={currentImage.url} 
+                    alt={currentImage.title || "Hero Slide"}
+                    className="w-full h-full object-cover pointer-events-none"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                </picture>
               )
             )}
             {/* Gradient Overlay */}
