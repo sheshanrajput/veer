@@ -74,15 +74,24 @@ export default function HeroSlideForm({ slide, onSubmit, onCancel }) {
   const [statsValue, setStatsValue] = useState('');
   const [statsLabel, setStatsLabel] = useState('');
   const [feature, setFeature] = useState('');
+  
+  // Desktop media states
   const [mediaFile, setMediaFile] = useState(null);
   const [mediaPreview, setMediaPreview] = useState('');
   const [isVideo, setIsVideo] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  // Compressor stats state
   const [originalSize, setOriginalSize] = useState(0);
   const [compressedSize, setCompressedSize] = useState(0);
   const [compressing, setCompressing] = useState(false);
+
+  // Mobile media states
+  const [mobileMediaFile, setMobileMediaFile] = useState(null);
+  const [mobileMediaPreview, setMobileMediaPreview] = useState('');
+  const [mobileIsVideo, setMobileIsVideo] = useState(false);
+  const [mobileOriginalSize, setMobileOriginalSize] = useState(0);
+  const [mobileCompressedSize, setCompressedSizeMobile] = useState(0);
+  const [mobileCompressing, setMobileCompressing] = useState(false);
+
+  const [loading, setLoading] = useState(false);
   const [shouldCompress, setShouldCompress] = useState(true);
 
   // If editing, load current data
@@ -97,6 +106,16 @@ export default function HeroSlideForm({ slide, onSubmit, onCancel }) {
       
       const ext = (slide.url || '').split('.').pop().toLowerCase();
       setIsVideo(['mp4', 'webm', 'ogg', 'mov'].includes(ext));
+
+      // Handle mobile image preview
+      if (slide.mobileUrl) {
+        setMobileMediaPreview(slide.mobileUrl);
+        const mobExt = (slide.mobileUrl || '').split('.').pop().toLowerCase();
+        setMobileIsVideo(['mp4', 'webm', 'ogg', 'mov'].includes(mobExt));
+      } else {
+        setMobileMediaPreview('');
+        setMobileIsVideo(false);
+      }
     }
   }, [slide]);
 
@@ -153,6 +172,58 @@ export default function HeroSlideForm({ slide, onSubmit, onCancel }) {
     }
   };
 
+  const handleMobileMediaChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const ext = file.name.split('.').pop().toLowerCase();
+    const isVid = ['mp4', 'webm', 'ogg', 'mov'].includes(ext);
+    
+    const maxSize = isVid ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      toast.error(isVid ? 'Video size must be under 50MB' : 'Image size must be under 15MB');
+      return;
+    }
+
+    const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+    
+    const isImg = allowedImageTypes.includes(file.type);
+    const isVidType = allowedVideoTypes.includes(file.type) || isVid;
+
+    if (!isImg && !isVidType) {
+      toast.error('Only JPG, JPEG, PNG, WEBP images and MP4, WEBM, OGG, MOV videos are supported');
+      return;
+    }
+
+    setMobileOriginalSize(file.size);
+    setMobileIsVideo(isVidType);
+
+    if (isImg && shouldCompress) {
+      setMobileCompressing(true);
+      try {
+        const result = await compressImage(file, 0.75, 1080); // compress to max 1080px width for mobile
+        setMobileMediaFile(result.file);
+        setMobileMediaPreview(result.preview);
+        setCompressedSizeMobile(result.file.size);
+        toast.success(`Mobile image compressed: saved ${Math.round((1 - result.file.size / file.size) * 100)}%!`);
+      } catch (err) {
+        console.error('Mobile image compression failed, using original', err);
+        toast.error('Compression failed, using original file');
+        setMobileMediaFile(file);
+        setMobileMediaPreview(URL.createObjectURL(file));
+        setCompressedSizeMobile(file.size);
+      } finally {
+        setMobileCompressing(false);
+      }
+    } else {
+      setMobileMediaFile(file);
+      setMobileMediaPreview(URL.createObjectURL(file));
+      setCompressedSizeMobile(file.size);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -173,6 +244,14 @@ export default function HeroSlideForm({ slide, onSubmit, onCancel }) {
       formData.append('image', mediaFile);
     } else if (slide) {
       formData.append('image', slide.url);
+    }
+
+    if (mobileMediaFile) {
+      formData.append('mobileImage', mobileMediaFile);
+    } else if (slide && slide.mobileUrl && mobileMediaPreview === slide.mobileUrl) {
+      formData.append('mobileImage', slide.mobileUrl);
+    } else {
+      formData.append('mobileImage', '');
     }
 
     try {
@@ -294,94 +373,166 @@ export default function HeroSlideForm({ slide, onSubmit, onCancel }) {
         </div>
 
         {/* Media Upload Side */}
-        <div className="space-y-4">
-          <label className="text-xs font-semibold text-white/60 uppercase tracking-wider block">
-            Media File (Image or Video) <span className="text-red-400">*</span>
-          </label>
-          
-          <div className="relative border-2 border-dashed border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[220px] bg-white/5 hover:bg-white/[0.07] transition-colors group">
-            {mediaPreview ? (
-              <div className="relative w-full h-full min-h-[190px] flex items-center justify-center overflow-hidden rounded-xl bg-black">
-                {isVideo ? (
-                  <video 
-                    src={mediaPreview} 
-                    className="w-full max-h-[180px] object-contain"
-                    controls 
-                    muted 
-                    loop 
-                    autoPlay
+        <div className="space-y-6">
+          {/* Desktop Media */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-white/60 uppercase tracking-wider block">
+              Desktop Media File (Image or Video) <span className="text-red-400">*</span>
+            </label>
+            
+            <div className="relative border-2 border-dashed border-white/10 rounded-2xl p-3 flex flex-col items-center justify-center min-h-[150px] bg-white/5 hover:bg-white/[0.07] transition-colors group">
+              {mediaPreview ? (
+                <div className="relative w-full h-full min-h-[130px] flex items-center justify-center overflow-hidden rounded-xl bg-black">
+                  {isVideo ? (
+                    <video 
+                      src={mediaPreview} 
+                      className="w-full max-h-[120px] object-contain"
+                      controls 
+                      muted 
+                      loop 
+                      autoPlay
+                    />
+                  ) : (
+                    <img 
+                      src={mediaPreview} 
+                      alt="Desktop Preview" 
+                      className="w-full max-h-[120px] object-contain"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMediaFile(null);
+                      setMediaPreview('');
+                      setIsVideo(false);
+                      setOriginalSize(0);
+                      setCompressedSize(0);
+                    }}
+                    className="absolute top-1.5 right-1.5 p-1 bg-black/60 hover:bg-black/80 text-white rounded-full transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <label className="cursor-pointer flex flex-col items-center justify-center w-full h-full py-4">
+                  <Upload className="w-6 h-6 text-white/40 group-hover:text-white/60 transition-colors mb-1.5" />
+                  <span className="text-xs font-semibold text-white/80 group-hover:text-white transition-colors">
+                    Choose desktop file
+                  </span>
+                  <span className="text-[10px] text-white/40 mt-0.5">
+                    JPG, PNG, WEBP, MP4, WEBM (Max 50MB)
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    onChange={handleMediaChange}
+                    className="hidden"
+                    disabled={compressing}
                   />
-                ) : (
-                  <img 
-                    src={mediaPreview} 
-                    alt="Preview" 
-                    className="w-full max-h-[180px] object-contain"
-                  />
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMediaFile(null);
-                    setMediaPreview('');
-                    setIsVideo(false);
-                    setOriginalSize(0);
-                    setCompressedSize(0);
-                  }}
-                  className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-black/80 text-white rounded-full transition-colors"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            ) : (
-              <label className="cursor-pointer flex flex-col items-center justify-center w-full h-full py-6">
-                <Upload className="w-8 h-8 text-white/40 group-hover:text-white/60 transition-colors mb-2" />
-                <span className="text-sm font-semibold text-white/80 group-hover:text-white transition-colors">
-                  Choose media file
-                </span>
-                <span className="text-xs text-white/40 mt-1">
-                  JPG, PNG, WEBP, MP4, WEBM (Max 50MB)
-                </span>
-                <input
-                  type="file"
-                  accept="image/*,video/*"
-                  onChange={handleMediaChange}
-                  className="hidden"
-                  disabled={compressing}
-                />
-              </label>
-            )}
-            {compressing && (
-              <div className="absolute inset-0 bg-dark/80 backdrop-blur-xs flex flex-col items-center justify-center rounded-2xl">
-                <Loader2 className="w-8 h-8 text-secondary animate-spin mb-2" />
-                <span className="text-sm text-white/80 font-medium">Compressing Image...</span>
+                </label>
+              )}
+              {compressing && (
+                <div className="absolute inset-0 bg-dark/80 backdrop-blur-xs flex flex-col items-center justify-center rounded-2xl">
+                  <Loader2 className="w-6 h-6 text-secondary animate-spin mb-1" />
+                  <span className="text-xs text-white/80 font-medium">Compressing Image...</span>
+                </div>
+              )}
+            </div>
+            
+            {/* Desktop Compression Stats */}
+            {!isVideo && originalSize > 0 && compressedSize > 0 && (
+              <div className="text-[10px] text-white/50 flex justify-between px-1">
+                <span>Compressed: {formatBytes(compressedSize)} ({Math.round((1 - compressedSize / originalSize) * 100)}% saved)</span>
               </div>
             )}
           </div>
 
-          {/* Compression & Auto-Compression toggle */}
-          {!isVideo && originalSize > 0 && (
-            <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-white/60">Auto-compression:</span>
-                <label className="relative inline-flex items-center cursor-pointer">
+          {/* Mobile Media */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-white/60 uppercase tracking-wider block">
+              Mobile Media File (Image or Video) <span className="text-white/30">(Optional - Falls back to desktop)</span>
+            </label>
+            
+            <div className="relative border-2 border-dashed border-white/10 rounded-2xl p-3 flex flex-col items-center justify-center min-h-[150px] bg-white/5 hover:bg-white/[0.07] transition-colors group">
+              {mobileMediaPreview ? (
+                <div className="relative w-full h-full min-h-[130px] flex items-center justify-center overflow-hidden rounded-xl bg-black">
+                  {mobileIsVideo ? (
+                    <video 
+                      src={mobileMediaPreview} 
+                      className="w-full max-h-[120px] object-contain"
+                      controls 
+                      muted 
+                      loop 
+                      autoPlay
+                    />
+                  ) : (
+                    <img 
+                      src={mobileMediaPreview} 
+                      alt="Mobile Preview" 
+                      className="w-full max-h-[120px] object-contain"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMediaFile(null);
+                      setMobileMediaPreview('');
+                      setMobileIsVideo(false);
+                      setMobileOriginalSize(0);
+                      setCompressedSizeMobile(0);
+                    }}
+                    className="absolute top-1.5 right-1.5 p-1 bg-black/60 hover:bg-black/80 text-white rounded-full transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <label className="cursor-pointer flex flex-col items-center justify-center w-full h-full py-4">
+                  <Upload className="w-6 h-6 text-white/40 group-hover:text-white/60 transition-colors mb-1.5" />
+                  <span className="text-xs font-semibold text-white/80 group-hover:text-white transition-colors">
+                    Choose mobile file
+                  </span>
+                  <span className="text-[10px] text-white/40 mt-0.5">
+                    JPG, PNG, WEBP, MP4, WEBM (Max 50MB)
+                  </span>
                   <input
-                    type="checkbox"
-                    checked={shouldCompress}
-                    onChange={(e) => setShouldCompress(e.target.checked)}
-                    className="sr-only peer"
+                    type="file"
+                    accept="image/*,video/*"
+                    onChange={handleMobileMediaChange}
+                    className="hidden"
+                    disabled={mobileCompressing}
                   />
-                  <div className="w-9 h-5 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
                 </label>
-              </div>
-              {compressedSize > 0 && (
-                <div className="grid grid-cols-2 gap-2 border-t border-white/5 pt-2 mt-2 text-white/60">
-                  <div>Original Size: <strong className="text-white font-mono">{formatBytes(originalSize)}</strong></div>
-                  <div>Compressed: <strong className="text-white font-mono">{formatBytes(compressedSize)}</strong></div>
-                  <div className="col-span-2 text-success font-semibold text-right">
-                    Saved {Math.round((1 - compressedSize / originalSize) * 100)}% of space
-                  </div>
+              )}
+              {mobileCompressing && (
+                <div className="absolute inset-0 bg-dark/80 backdrop-blur-xs flex flex-col items-center justify-center rounded-2xl">
+                  <Loader2 className="w-6 h-6 text-secondary animate-spin mb-1" />
+                  <span className="text-xs text-white/80 font-medium">Compressing Image...</span>
                 </div>
               )}
+            </div>
+            
+            {/* Mobile Compression Stats */}
+            {!mobileIsVideo && mobileOriginalSize > 0 && mobileCompressedSize > 0 && (
+              <div className="text-[10px] text-white/50 flex justify-between px-1">
+                <span>Compressed: {formatBytes(mobileCompressedSize)} ({Math.round((1 - mobileCompressedSize / mobileOriginalSize) * 100)}% saved)</span>
+              </div>
+            )}
+          </div>
+          
+          {/* Compressor Toggle */}
+          {(!isVideo || !mobileIsVideo) && (originalSize > 0 || mobileOriginalSize > 0) && (
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3 text-xs flex items-center justify-between">
+              <span className="text-white/60">Auto-compress new images:</span>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={shouldCompress}
+                  onChange={(e) => setShouldCompress(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+              </label>
             </div>
           )}
         </div>
@@ -391,14 +542,14 @@ export default function HeroSlideForm({ slide, onSubmit, onCancel }) {
         <button
           type="button"
           onClick={onCancel}
-          disabled={loading || compressing}
+          disabled={loading || compressing || mobileCompressing}
           className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white font-semibold rounded-xl text-sm transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
-          disabled={loading || compressing}
+          disabled={loading || compressing || mobileCompressing}
           className="px-5 py-2 bg-secondary hover:bg-secondary-dark text-white font-bold rounded-xl text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
         >
           {loading && <Loader2 size={16} className="animate-spin" />}

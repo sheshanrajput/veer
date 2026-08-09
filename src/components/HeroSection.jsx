@@ -242,6 +242,16 @@ function TrustIndicators() {
 function ImageSlider({ slides }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     if (currentIndex >= slides.length) {
@@ -276,6 +286,7 @@ function ImageSlider({ slides }) {
   };
 
   const currentImage = slides[currentIndex] || slides[0];
+  const activeUrl = (isMobile && currentImage?.mobileUrl) ? currentImage.mobileUrl : (currentImage?.url || '');
 
   return (
     <motion.div 
@@ -303,9 +314,9 @@ function ImageSlider({ slides }) {
             onDragEnd={onDragEnd}
             className="absolute inset-0"
           >
-            {currentImage && isVideoUrl(currentImage.url) ? (
+            {currentImage && isVideoUrl(activeUrl) ? (
               <video 
-                src={currentImage.url} 
+                src={activeUrl} 
                 className="w-full h-full object-cover pointer-events-none"
                 autoPlay
                 loop
@@ -315,7 +326,7 @@ function ImageSlider({ slides }) {
             ) : (
               currentImage && (
                 <img 
-                  src={currentImage.url} 
+                  src={activeUrl} 
                   alt={currentImage.title}
                   className="w-full h-full object-cover pointer-events-none" // prevent standard image drag
                 />

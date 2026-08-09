@@ -72,6 +72,7 @@ export async function POST(req) {
     const statsLabel = formData.get('statsLabel') || null;
     const feature = formData.get('feature') || null;
     const mediaFile = formData.get('image'); // matches typical media input name in frontend
+    const mobileMediaFile = formData.get('mobileImage');
 
     if (!mediaFile) {
       return NextResponse.json({ error: 'A media file (image or video) is required' }, { status: 400 });
@@ -94,9 +95,25 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Failed to save media file' }, { status: 400 });
     }
 
+    // Process mobile media file
+    let mobileMediaUrl = null;
+    if (mobileMediaFile) {
+      try {
+        if (typeof mobileMediaFile !== 'string' && mobileMediaFile.size > 0) {
+          const savedUrl = await saveMedia(mobileMediaFile);
+          if (savedUrl) mobileMediaUrl = savedUrl;
+        } else if (typeof mobileMediaFile === 'string' && mobileMediaFile) {
+          mobileMediaUrl = mobileMediaFile;
+        }
+      } catch (err) {
+        return NextResponse.json({ error: `Mobile media error: ${err.message}` }, { status: 400 });
+      }
+    }
+
     const newSlide = await prisma.heroSlide.create({
       data: {
         url: mediaUrl,
+        mobileUrl: mobileMediaUrl,
         title,
         location,
         statsValue,

@@ -32,6 +32,7 @@ export async function PUT(req, { params }) {
     const statsLabel = formData.get('statsLabel');
     const feature = formData.get('feature');
     const mediaFile = formData.get('image');
+    const mobileMediaFile = formData.get('mobileImage');
 
     const updateData = {};
     if (title !== null) updateData.title = title || null;
@@ -50,6 +51,20 @@ export async function PUT(req, { params }) {
       }
     } else if (typeof mediaFile === 'string' && mediaFile) {
       updateData.url = mediaFile;
+    }
+
+    // Process mobile media file if provided
+    if (mobileMediaFile !== null) {
+      if (typeof mobileMediaFile !== 'string' && mobileMediaFile.size > 0) {
+        try {
+          const savedUrl = await saveMedia(mobileMediaFile);
+          if (savedUrl) updateData.mobileUrl = savedUrl;
+        } catch (err) {
+          return NextResponse.json({ error: `Mobile media error: ${err.message}` }, { status: 400 });
+        }
+      } else if (typeof mobileMediaFile === 'string') {
+        updateData.mobileUrl = mobileMediaFile || null;
+      }
     }
 
     const updatedSlide = await prisma.heroSlide.update({

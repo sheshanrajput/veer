@@ -83,6 +83,7 @@ model FAQ {
 model HeroSlide {
   id         Int      @id @default(autoincrement())
   url        String
+  mobileUrl  String?  @map("mobile_url")
   title      String?
   location   String?
   statsValue String?  @map("stats_value")

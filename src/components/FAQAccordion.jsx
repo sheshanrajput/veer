@@ -52,7 +52,7 @@ export default function FAQAccordion({ faqs }) {
                   transition={{ duration: 0.3, ease: "easeInOut" }}
                   className="overflow-hidden"
                 >
-                  <div className="p-5 md:p-6 pt-0 border-t border-black/[0.04] text-sm md:text-base text-dark/70 leading-relaxed">
+                  <div className="p-5 md:p-6 pt-0 border-t border-black/[0.04] text-sm md:text-base text-dark/70 leading-relaxed whitespace-pre-line">
                     {faq.answer}
                   </div>
                 </motion.div>

@@ -186,8 +186,17 @@ export default function HeroSlidesAdminPage() {
                   </div>
 
                   {/* Feature tag overlay */}
-                  <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-xs border border-white/10 px-2 py-0.5 rounded-full text-white text-[9px] font-bold uppercase tracking-wider">
-                    {slide.feature}
+                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 z-10">
+                    {slide.feature && (
+                      <div className="bg-black/70 backdrop-blur-xs border border-white/10 px-2 py-0.5 rounded-full text-white text-[9px] font-bold uppercase tracking-wider">
+                        {slide.feature}
+                      </div>
+                    )}
+                    {slide.mobileUrl && (
+                      <div className="bg-secondary/85 backdrop-blur-xs border border-secondary-light/20 px-2 py-0.5 rounded-full text-white text-[9px] font-bold uppercase tracking-wider flex items-center gap-1">
+                        <span>📱 Mobile Media</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
