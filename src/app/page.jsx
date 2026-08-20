@@ -17,6 +17,7 @@ import WorldMap from '@/components/WorldMap';
 import FAQAccordion from '@/components/FAQAccordion';
 import GallerySection from '@/components/GallerySection';
 import HeroSection from '@/components/HeroSection';
+import CourierLoader from '@/components/CourierLoader';
 
 export default function HomePage() {
   const [activeProcess, setActiveProcess] = useState(0);
@@ -25,6 +26,7 @@ export default function HomePage() {
   const [dynamicFAQs, setDynamicFAQs] = useState([]);
   const [dynamicSlides, setDynamicSlides] = useState([]);
   const [dynamicServices, setDynamicServices] = useState(SERVICES);
+  const [loading, setLoading] = useState(true);
 
   // Fetch testimonials, FAQs, Hero Slides, and Services from API, fallback to constants if empty/fails
   useEffect(() => {
@@ -100,10 +102,25 @@ export default function HomePage() {
       }
     };
 
-    fetchTestimonials();
-    fetchFAQs();
-    fetchSlides();
-    fetchServices();
+    const loadAllData = async () => {
+      try {
+        await Promise.all([
+          fetchTestimonials(),
+          fetchFAQs(),
+          fetchSlides(),
+          fetchServices()
+        ]);
+      } catch (err) {
+        console.error("Error loading homepage data:", err);
+      } finally {
+        // Minimum time of 1.2s to prevent flash of content and ensure smooth animation
+        setTimeout(() => {
+          setLoading(false);
+        }, 1200);
+      }
+    };
+
+    loadAllData();
   }, []);
 
   // Auto-play the Shipping Process steps every 4 seconds and auto-scroll active button into view (container-only)
@@ -128,6 +145,10 @@ export default function HomePage() {
 
     return () => clearInterval(interval);
   }, [activeProcess]);
+
+  if (loading) {
+    return <CourierLoader fullScreen visible={true} size="lg" />;
+  }
 
   return (
     <div className="relative overflow-x-hidden bg-background">

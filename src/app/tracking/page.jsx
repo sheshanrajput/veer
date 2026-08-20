@@ -9,6 +9,7 @@ import {
 import { apiService } from '@/services/api';
 import TrackingTimeline from '@/components/TrackingTimeline';
 import TrackingMap from '@/components/TrackingMap';
+import CourierLoader from '@/components/CourierLoader';
 import { CONTACT_INFO } from '@/constants';
 
 function TrackingPageContent() {
@@ -225,10 +226,15 @@ function TrackingPageContent() {
         
         {/* Premium Skeleton Loading State */}
         {loading && (
-          <div className="flex flex-col gap-8 max-w-7xl mx-auto py-6 animate-pulse">
-            
-            {/* Banner Skeleton */}
-            <div className="glass-card rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex flex-col gap-8 max-w-7xl mx-auto py-6">
+            {/* Courier animated loader */}
+            <div className="glass-card rounded-[28px] p-8 flex justify-center items-center">
+              <CourierLoader size="lg" />
+            </div>
+
+            <div className="flex flex-col gap-8 animate-pulse opacity-40 pointer-events-none">
+              {/* Banner Skeleton */}
+              <div className="glass-card rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-black/[0.06] shrink-0" />
                 <div className="space-y-2">
@@ -321,9 +327,9 @@ function TrackingPageContent() {
                 ))}
               </div>
             </div>
-
           </div>
-        )}
+        </div>
+      )}
 
         {/* Not Found State */}
         {error && !loading && (

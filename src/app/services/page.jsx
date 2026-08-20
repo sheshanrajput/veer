@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { SERVICES, SHIPPING_PROCESS } from '@/constants';
 import Link from 'next/link';
-import { CheckCircle, ArrowRight, ShieldCheck, HelpCircle, Ship, Loader2 } from 'lucide-react';
+import { CheckCircle, ArrowRight, ShieldCheck, HelpCircle, Ship } from 'lucide-react';
+import CourierLoader from '@/components/CourierLoader';
 
 export default function ServicesPage() {
   const [services, setServices] = useState([]);
@@ -72,9 +73,8 @@ export default function ServicesPage() {
       {/* 2. SERVICES GRID */}
       <section className="max-w-7xl mx-auto px-6 md:px-8 py-20">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3 text-dark/40">
-            <Loader2 className="w-10 h-10 animate-spin text-primary" />
-            <span className="text-sm font-medium">Loading premium services...</span>
+          <div className="flex flex-col items-center justify-center py-12 text-dark/40">
+            <CourierLoader size="md" statuses={["Loading services directory...", "Structuring transit options..."]} />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

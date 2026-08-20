@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { Search, Loader2, ChevronLeft, ChevronRight, Play, Eye, X } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Play, Eye, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import CourierLoader from '@/components/CourierLoader';
 
 const isVideoFile = (url) => {
   if (!url) return false;
@@ -156,9 +157,8 @@ export default function GalleryPage() {
 
         {/* Media Grid */}
         {loading && images.length === 0 ? (
-          <div className="py-24 flex flex-col items-center justify-center gap-3 text-dark/40">
-            <Loader2 size={36} className="animate-spin text-primary" />
-            <span className="text-sm font-semibold">Loading media assets...</span>
+          <div className="py-12 flex flex-col items-center justify-center text-dark/40">
+            <CourierLoader size="md" statuses={["Fetching gallery items...", "Preparing visual assets..."]} />
           </div>
         ) : images.length === 0 ? (
           <div className="py-24 text-center text-dark/40 text-sm bg-white rounded-3xl border border-black/[0.04] flex flex-col items-center justify-center gap-2 shadow-sm">

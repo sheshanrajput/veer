@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Play, X, MapPin, Maximize2, Loader2, Video } from "lucide-react";
+import { ArrowRight, Play, X, MapPin, Maximize2, Video } from "lucide-react";
 import Link from "next/link";
+import CourierLoader from "./CourierLoader";
 
 const DEFAULT_GALLERY = [
   {
@@ -142,9 +143,8 @@ export default function GallerySection() {
 
         {/* Bento Grid / Masonry Collage */}
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-3 text-dark/40">
-            <Loader2 className="w-10 h-10 animate-spin text-primary" />
-            <span className="text-sm font-semibold">Loading media collage...</span>
+          <div className="py-12 flex flex-col items-center justify-center text-dark/40">
+            <CourierLoader size="md" statuses={["Fetching gallery items...", "Assembling media collage..."]} />
           </div>
         ) : (
           <div className="relative mt-8">
