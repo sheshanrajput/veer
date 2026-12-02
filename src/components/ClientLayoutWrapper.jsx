@@ -9,9 +9,14 @@ import LenisProvider from '@/components/LenisProvider';
 export default function ClientLayoutWrapper({ children }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith('/veeradmin');
+  const isPartnerPortal = pathname.startsWith('/partner') || pathname.startsWith('/dashboard');
 
   if (isAdmin) {
     return <main className="min-h-screen bg-dark text-white">{children}</main>;
+  }
+
+  if (isPartnerPortal) {
+    return <main className="min-h-screen bg-slate-50 text-slate-900">{children}</main>;
   }
 
   return (
