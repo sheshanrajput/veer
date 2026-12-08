@@ -1,7 +1,7 @@
 "use client";
 
-import React from 'react';
-import { X, Printer, Download, MapPin, Package, CheckCircle2, Clock, Truck } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Printer, Download, Package } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { usePartner } from '@/context/PartnerContext';
 
@@ -39,7 +39,60 @@ export function PartnerModals() {
     activeCompany,
   } = usePartner();
 
-  const trackedOrder = trackingModalAwb ? findOrderByAwb(trackingModalAwb) : null;
+  const localOrder = trackingModalAwb ? findOrderByAwb(trackingModalAwb) : null;
+  const [liveApiOrder, setLiveApiOrder] = useState(null);
+  const [loadingLive, setLoadingLive] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!trackingModalAwb || localOrder) {
+      setLiveApiOrder(null);
+      setLoadingLive(false);
+      return;
+    }
+
+    setLoadingLive(true);
+    setLiveApiOrder(null);
+
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trackingNumber: trackingModalAwb }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data || !data.trackDetails?.[0]) return;
+        const d = data.trackDetails[0];
+        setLiveApiOrder({
+          awb: d.Awbno || trackingModalAwb,
+          bookingDate: d.Shipdate ? String(d.Shipdate).slice(0, 10) : '—',
+          status: d.Status || 'In Transit',
+          destination: d.Destination || d.Sector || '—',
+          customerName: d.Consignee || d.CustomerName || '—',
+          partnerCustomer: d.CustomerName || '',
+          forwardingNo: d.FwdAwbNo || '—',
+          pieces: d.Pieces || 1,
+          weight: d.Weight || '—',
+          product: d.Service || 'International Courier',
+          service: 'Live Carrier API',
+          events: (data.Event || []).map((ev) => ({
+            time: `${ev.EventDate || ''} ${ev.EventTime || ''}`.trim(),
+            location: ev.Location || 'Transit Hub',
+            event: ev.EventDescription || ev.EventCode || 'Update',
+          })),
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingLive(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [trackingModalAwb, localOrder]);
+
+  const trackedOrder = localOrder || liveApiOrder;
 
   return (
     <>
@@ -59,7 +112,14 @@ export function PartnerModals() {
             </div>
 
             <div className="p-5">
-              {!trackedOrder ? (
+              {loadingLive ? (
+                <div className="text-center py-10">
+                  <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-2.5" />
+                  <p className="text-xs font-medium text-slate-600">
+                    Fetching live tracking from carrier APIs for <span className="font-mono font-bold">{trackingModalAwb}</span>...
+                  </p>
+                </div>
+              ) : !trackedOrder ? (
                 <div className="text-center py-8">
                   <Package className="w-10 h-10 text-slate-300 mx-auto mb-2" />
                   <p className="text-sm font-semibold text-slate-700">

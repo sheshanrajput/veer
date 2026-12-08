@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { trackShipment as trackWithCourierKing } from '@/lib/providers/courierKingProvider';
 import { trackShipment as trackWithTransitPL } from '@/lib/providers/transitPlProvider';
+import { trackShipment as trackWithACX } from '@/lib/providers/acxProvider';
 
 // Helper to check if M5C returned a valid payload
 function isValidM5CResponse(data) {
@@ -36,39 +37,58 @@ function mapUnifiedProviderToM5C(ckData) {
         FwdAwbNo: ckData.forwardingNumber || '',
         FwdAwbUrl: ckData.forwardingUrl || '',
         Status: normalizedStatus,
-        Sector: ckData.location,
+        Origin: ckData.origin || events[events.length - 1]?.location || '',
+        Sector: ckData.destination || ckData.location,
         DeliveryDate: ckData.estimatedDelivery !== "TBD" ? ckData.estimatedDelivery : null,
         Consignee: ckData.consignee || '',
+        CustomerName: ckData.customerName || '',
         Destination: ckData.destination || ckData.location,
-        Shipdate: events[events.length - 1]?.timestamp || new Date().toISOString(),
-        Service: "Express Cargo",
-        Weight: ckData.weight ? `${ckData.weight} kg` : 'Standard'
+        Shipdate: ckData.bookingDate || events[events.length - 1]?.eventDate || events[events.length - 1]?.timestamp || new Date().toISOString(),
+        Service: ckData.service || "Express Cargo",
+        Weight: ckData.weight ? `${ckData.weight} kg` : 'Standard',
+        Pieces: ckData.pieces || 1,
       }
     ],
     Event: events.map(ev => {
-      // Parse timestamp to Date and Time
+      if (ev.eventDate || ev.eventTime) {
+        return {
+          EventDate: ev.eventDate || '',
+          EventTime: ev.eventTime || '',
+          Location: ev.location || "Transit Hub",
+          EventDescription: ev.details || ev.status || "Shipment Update",
+          EventCode: ev.status
+        };
+      }
+
       // Parse timestamp to Date and Time in local server timezone to avoid day shifts
       const now = new Date();
       const nowY = now.getFullYear();
       const nowM = String(now.getMonth() + 1).padStart(2, '0');
       const nowD = String(now.getDate()).padStart(2, '0');
-      let eventDate = `${nowY}-${nowM}-${nowD}`;
-      let eventTime = "12:00 PM";
+      let eventDate = `${nowD}/${nowM}/${nowY}`;
+      let eventTime = "";
       if (ev.timestamp) {
-        const dt = new Date(ev.timestamp);
-        if (!isNaN(dt.getTime())) {
-          const year = dt.getFullYear();
-          const month = String(dt.getMonth() + 1).padStart(2, '0');
-          const day = String(dt.getDate()).padStart(2, '0');
-          eventDate = `${year}-${month}-${day}`;
-          eventTime = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const tsStr = String(ev.timestamp).trim();
+        const ddmmyyyy = tsStr.match(/^(\d{2}[\/\-]\d{2}[\/\-]\d{4})(?:\s+(.+))?$/);
+        if (ddmmyyyy) {
+          eventDate = ddmmyyyy[1].replace(/-/g, '/');
+          eventTime = ddmmyyyy[2] || '';
         } else {
-          const parts = String(ev.timestamp).split(' ');
-          if (parts.length >= 2) {
-            eventDate = parts[0];
-            eventTime = parts.slice(1).join(' ');
+          const dt = new Date(tsStr);
+          if (!isNaN(dt.getTime())) {
+            const year = dt.getFullYear();
+            const month = String(dt.getMonth() + 1).padStart(2, '0');
+            const day = String(dt.getDate()).padStart(2, '0');
+            eventDate = `${day}/${month}/${year}`;
+            eventTime = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           } else {
-            eventDate = String(ev.timestamp);
+            const parts = tsStr.split(' ');
+            if (parts.length >= 2) {
+              eventDate = parts[0];
+              eventTime = parts.slice(1).join(' ');
+            } else {
+              eventDate = tsStr;
+            }
           }
         }
       }
@@ -136,9 +156,15 @@ export async function POST(req) {
     const providers = [];
     if (trackingNumber.startsWith('9')) {
       providers.push({ name: 'CourierKing', track: trackWithCourierKing });
+      providers.push({ name: 'ACX', track: trackWithACX });
       providers.push({ name: 'TransitPL', track: trackWithTransitPL });
+    } else if (trackingNumber.startsWith('2')) {
+      providers.push({ name: 'ACX', track: trackWithACX });
+      providers.push({ name: 'TransitPL', track: trackWithTransitPL });
+      providers.push({ name: 'CourierKing', track: trackWithCourierKing });
     } else {
       providers.push({ name: 'TransitPL', track: trackWithTransitPL });
+      providers.push({ name: 'ACX', track: trackWithACX });
       providers.push({ name: 'CourierKing', track: trackWithCourierKing });
     }
 

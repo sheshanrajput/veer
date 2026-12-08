@@ -90,9 +90,14 @@ function TrackingPageContent() {
             currentLocation: details.Sector || details.Destination,
             estimatedDelivery: details.DeliveryDate ? new Date(details.DeliveryDate).toLocaleDateString() : "TBD",
             origin: details.Origin || (events.length > 0 ? events[events.length - 1].Location : "N/A"),
+            customerName: details.CustomerName || '',
             receiver: details.Consignee || (localOrder ? localOrder.orderName : 'Unknown'),
             destination: details.Destination || (localOrder ? localOrder.mobile : 'Unknown'),
-            bookedDate: details.Shipdate ? new Date(details.Shipdate).toLocaleDateString() : (localOrder ? localOrder.createdAt : "Unknown"),
+            bookedDate: details.Shipdate
+              ? (/^\d{2}[\/\-]\d{2}[\/\-]\d{4}/.test(String(details.Shipdate).trim())
+                  ? String(details.Shipdate).trim().split(' ')[0].replace(/-/g, '/')
+                  : new Date(details.Shipdate).toLocaleDateString('en-GB'))
+              : (localOrder ? localOrder.createdAt : "Unknown"),
             shipmentType: details.Service || "Standard",
             weight: details.Weight || "Standard",
             dimensions: "N/A",
@@ -542,17 +547,21 @@ function TrackingPageContent() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-black/[0.04]">
-                      <th className="py-4 text-xs font-bold uppercase tracking-wider text-dark/40">Timestamp</th>
+                      <th className="py-4 text-xs font-bold uppercase tracking-wider text-dark/40">Event Date</th>
+                      <th className="py-4 text-xs font-bold uppercase tracking-wider text-dark/40">Event Time</th>
                       <th className="py-4 text-xs font-bold uppercase tracking-wider text-dark/40">Node Location</th>
                       <th className="py-4 text-xs font-bold uppercase tracking-wider text-dark/40">Transit Milestone</th>
                       <th className="py-4 text-xs font-bold uppercase tracking-wider text-dark/40">Remarks / Scanned Info</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {shipment.history.map((row, index) => (
+                    {(shipment.history || []).map((row, index) => (
                       <tr key={index} className="border-b border-black/[0.02] last:border-0 hover:bg-black/[0.005] transition-colors">
-                        <td className="py-4 text-sm font-medium text-dark font-numbers">
-                          {row.date} <span className="text-xs text-dark/40 font-normal">{row.time}</span>
+                        <td className="py-4 text-sm font-medium text-dark font-numbers whitespace-nowrap">
+                          {row.date}
+                        </td>
+                        <td className="py-4 text-sm font-medium text-dark/70 font-numbers whitespace-nowrap">
+                          {row.time}
                         </td>
                         <td className="py-4 text-sm font-bold text-dark flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -576,7 +585,7 @@ function TrackingPageContent() {
 
               {/* Mobile Card List View (hidden on desktop) */}
               <div className="block md:hidden space-y-4">
-                {shipment.history.map((row, index) => (
+                {(shipment.history || []).map((row, index) => (
                   <div 
                     key={index} 
                     className="p-4 rounded-2xl bg-black/[0.015] border border-black/[0.04] flex flex-col gap-3"
